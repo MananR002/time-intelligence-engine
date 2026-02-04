@@ -7,6 +7,7 @@ const { parseTimeEntries } = require('./parsers/timeEntryParser');
 const { calculateMetrics } = require('./metrics/metricCalculator');
 const { generateInsights } = require('./insights/insightGenerator');
 const { generateRecommendations } = require('./recommendations/recommendationGenerator');
+const { exportToJson, exportToCsv } = require('./export/exportFormatter');
 
 /**
  * Analyzes time log entries and returns insights + recommendations.
@@ -38,5 +39,7 @@ module.exports = {
   calculateMetrics,
   generateInsights,
   generateRecommendations: require('./recommendations/recommendationGenerator').generateRecommendations,
-  DEFAULT_CONFIG: require('./recommendations/recommendationGenerator').DEFAULT_CONFIG
+  DEFAULT_CONFIG: require('./recommendations/recommendationGenerator').DEFAULT_CONFIG,
+  exportToJson,
+  exportToCsv
 };

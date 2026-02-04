@@ -7,6 +7,7 @@ A pure logic Node.js library for analyzing personal time logs and generating ins
 - **Metrics**: Deep/shallow work %, recovery gaps (daily windows), burnout risk, energy alignment.
 - **Insights**: Structured (focus/productivity/burnout) with metric, threshold, explanation each.
 - **Recommendations**: Consumer layer derived strictly from insights (configurable thresholds).
+- **Exports**: JSON/CSV transforms of analysis output (separate layer for reusability).
 - Pure JS, no deps, testable.
 
 ## Installation
@@ -16,7 +17,7 @@ npm install time-intelligence-engine
 
 ## Usage
 ```javascript
-const { analyzeTimeLogs, DEFAULT_CONFIG } = require('time-intelligence-engine');
+const { analyzeTimeLogs, DEFAULT_CONFIG, exportToJson, exportToCsv } = require('time-intelligence-engine');
 
 // Sample input (see Input Format below)
 const timeEntries = [
@@ -48,6 +49,24 @@ const config = {
 const analysis = analyzeTimeLogs(timeEntries, config);
 console.dir(analysis, { depth: null });
 ```
+
+## Exporting Results (JSON/CSV)
+```javascript
+// Export layer (separate; transforms analysis only)
+const jsonStr = exportToJson(analysis, { pretty: true });  // full pretty JSON
+const csvStr = exportToCsv(analysis);                      // flattened CSV (1 row)
+console.log(jsonStr);
+console.log(csvStr);  // e.g. headers + data for metrics/insights/recs
+
+// Customize CSV (e.g. for regional Excel or no headers)
+const customCsv = exportToCsv(analysis, { delimiter: ';', includeHeaders: false, flattenArrayAsJson: false });
+console.log(customCsv);  // semicolon, joined arrays, safe-escaped
+```
+
+**Using CSV in Google Sheets/Excel**:
+- **Preferred**: Copy `csvStr` to a .csv file (e.g. `analysis.csv`), then import (Sheets: File > Import > Upload; Excel: Data > From Text/CSV). Handles quotes, nested JSON cells, commas.
+- **Paste direct**: Avoid if possible (may split fields incorrectly due to commas/quotes in recs/explanations); use "Paste Special > Text" or import instead.
+- Common pitfall: Direct paste into cell breaks multi-line strings or escaped quotes in recommendations.
 
 ## Input Format
 Raw entries are objects with:

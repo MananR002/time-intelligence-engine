@@ -1,4 +1,4 @@
-const { analyzeTimeLogs, DEFAULT_CONFIG } = require('../src/index');
+const { analyzeTimeLogs, DEFAULT_CONFIG, exportToJson, exportToCsv } = require('../src/index');
 
 describe('Time Intelligence Engine', () => {
   test('should analyze time logs and return structured results with recommendations', () => {
@@ -27,6 +27,17 @@ describe('Time Intelligence Engine', () => {
   test('should expose default config', () => {
     expect(DEFAULT_CONFIG).toBeDefined();
     expect(DEFAULT_CONFIG.thresholds).toBeDefined();
+  });
+
+  test('should export analysis to JSON/CSV (transforms only, separate layer)', () => {
+    const entries = [{ date: '2023-10-01', startTime: '09:00', endTime: '10:00', category: 'work' }];
+    const analysis = analyzeTimeLogs(entries);
+    const json = exportToJson(analysis);
+    const csv = exportToCsv(analysis);
+    expect(json).toContain('"metrics"');
+    expect(csv).toContain('metrics_totalHours');
+    expect(typeof json).toBe('string');
+    expect(typeof csv).toBe('string');
   });
 
   // TODO: Expand with sample data tests
