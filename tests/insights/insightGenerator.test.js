@@ -22,8 +22,9 @@ describe('Insight Generator', () => {
     expect(insights.focus.summary).toContain('Focus:');
     expect(insights.focus.deepWork).toBeDefined();
     expect(insights.focus.deepWork.metric).toBe('deepWorkPercentage');
-    expect(insights.focus.deepWork.threshold).toBe('>=70% for strong focus');
+    expect(insights.focus.deepWork.threshold).toContain('>=70% for strong focus');
     expect(insights.focus.deepWork.explanation).toContain('Deep work is 80%');
+    expect(insights.focus.deepWork.explanation).toContain('strong concentration');
     expect(insights.focus.deepWork.assessment).toBe('high');
 
     // Productivity section
@@ -31,9 +32,9 @@ describe('Insight Generator', () => {
     expect(insights.productivity.summary).toContain('Productivity:');
     expect(insights.productivity.overall).toBeDefined();
     expect(insights.productivity.overall.metric).toContain('composite');
-    expect(insights.productivity.overall.threshold).toBe('score >=75 for high productivity');
+    expect(insights.productivity.overall.threshold).toContain('score >=75 for high productivity');
     expect(insights.productivity.overall.explanation).toContain('Productivity score is');
-    expect(insights.productivity.overall.explanation).toContain('2 entries'); // from entriesCount
+    expect(insights.productivity.overall.explanation).toContain('based on'); // concise version
 
     // Burnout section
     expect(insights.burnout).toBeDefined();

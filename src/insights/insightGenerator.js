@@ -48,7 +48,7 @@ function generateInsights(metrics, entries, config = {}) {
   const focusDeep = {
     metric: 'deepWorkPercentage',
     threshold: `>=${thresholds.deepWorkHigh}% for strong focus`,
-    explanation: `Deep work is ${deepPct}% of total work hours (threshold for strong focus is >=${thresholds.deepWorkHigh}%). This indicates ${deepPct >= thresholds.deepWorkHigh ? 'strong' : deepPct >= thresholds.deepWorkMedium ? 'moderate' : 'limited'} ability to sustain deep concentration.`,
+    explanation: `Deep work is ${deepPct}% of total work hours (threshold >=${thresholds.deepWorkHigh}% for strong). This shows ${deepPct >= thresholds.deepWorkHigh ? 'strong' : deepPct >= thresholds.deepWorkMedium ? 'moderate' : 'limited'} concentration ability.`,
     assessment: getLevel(deepPct, thresholds.deepWorkHigh, thresholds.deepWorkMedium)
   };
   const focusSummary = `Focus: ${focusDeep.assessment} deep work engagement based on ${focusDeep.metric}.`;
@@ -57,10 +57,11 @@ function generateInsights(metrics, entries, config = {}) {
   const workHours = metrics.totalWorkHours || 0;
   const energyScore = metrics.energyAlignmentScore || 0;
   const prodScore = Math.min(100, Math.round((workHours > 0 ? (energyScore * 0.6 + (metrics.dailyAverages.workHours || 0) * 10) : 0) + (metrics.recoveryHours || 0) * 5));
+  const energyDesc = energyScore >= 80 ? 'strong' : energyScore >= 60 ? 'moderate' : 'weak';
   const prodInsight = {
     metric: 'composite (energyAlignmentScore + daily work avg + recovery)',
     threshold: `score >=${thresholds.productivityHigh} for high productivity`,
-    explanation: `Productivity score is ${prodScore}/100 (derived from energy alignment ${energyScore}%, avg daily work, and recovery hours; threshold >=${thresholds.productivityHigh} for high). ${entriesCount} entries analyzed over ${metrics.periodDays || 0} days.`,
+    explanation: `Productivity score is ${prodScore}/100 based on ${energyDesc} energy alignment, consistent work hours, and sufficient recovery (threshold >=${thresholds.productivityHigh} for high).`,
     assessment: getLevel(prodScore, thresholds.productivityHigh, thresholds.productivityMedium)
   };
   const prodSummary = `Productivity: ${prodInsight.assessment} level (${prodScore} score).`;
@@ -69,8 +70,8 @@ function generateInsights(metrics, entries, config = {}) {
   const burnRisk = metrics.burnoutRisk || 'low';
   const burnInsight = {
     metric: 'burnoutRisk (from avg daily work >8h or total >50h)',
-    threshold: `high if avgWorkPerDay >${thresholds.productivityHigh} or totalWork >50`, // reuse for example
-    explanation: `Burnout risk is ${burnRisk} (metric based on work thresholds: avg daily work >8h or total >50h triggers high; current totalWorkHours=${workHours}, periodDays=${metrics.periodDays || 0}).`,
+    threshold: `high if avgWorkPerDay >8 or totalWork >50`,
+    explanation: `Burnout risk is ${burnRisk} based on work hours and recovery balance (high if avg daily >8h or total >50h; current totalWorkHours=${workHours}).`,
     assessment: burnRisk
   };
   const burnSummary = `Burnout: ${burnRisk} risk level.`;
